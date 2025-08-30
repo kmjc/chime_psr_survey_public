@@ -48,14 +48,14 @@ META submits the job array to do all the actual tasks, and a `resubmit_script.sh
 This hopefully answers the question "If I want to change something in stage x, where should I look?" These are separated by repo.
 For each stage there I've also included which sections apply in the configuration files and the mailcode (for use with `notify_if_fail`, `notify_if_end`, `notify_if_start` in the config)
 
-I'm not including things in `chime_psr_survey_pipeline/utils.py` since most stages use things in that repo.
+I'm not including things in `chime_psr_survey_public/utils.py` since most stages use things in that repo.
 
-In general, if you're looking to change the commands that ran, look in `chime_psr_survey_pipeline` for a `<x>_bash_maker.py`, if you're looking to change the process itself, look in `pulsar_code_bits_and_pieces` (or other people's software like presto/rfifind/fdmt/riptide).
+In general, if you're looking to change the commands that ran, look in `chime_psr_survey_public` for a `<x>_bash_maker.py`, if you're looking to change the process itself, look in `pulsar_code_bits_and_pieces` (or other people's software like presto/rfifind/fdmt/riptide).
 
 ## `preprocess` 
 ### mailcode
 `droptot_downsamp`
-### chime_psr_survey_pipeline
+### chime_psr_survey_public
 `droptot_downsample_rfifind_onefile_bash_maker.py` makes the bash scripts submitted to slurm
 `get_bad_channel_from_fil` is used from `bad_channels.py` to get some `ignorechans` (this is combined with the dead-node channel list)
 ### pulsar_code_bits_and_pieces
@@ -72,7 +72,7 @@ If either of those apply, a filterbank file with the mask applied is produced fo
 ## `dedisp`
 ### mailcode
 `fdmt_dedisp` (yes, even if you select `pyfdmt` or `pulsarx` dedispersion)
-### chime_psr_survey_pipeline
+### chime_psr_survey_public
 `fdmt_dedisp_bash_maker.py`
 ### pulsar_code_bits_and_pieces
 `get_common_N.py` 
@@ -92,7 +92,7 @@ If using pulsarx:
 (This doesn't run if you're using pulsarx dedispersion)
 ### mailcode
 `bin2datinf` 
-### chime_psr_survey_pipeline
+### chime_psr_survey_public
 `bin2datinf_bash_maker.py`
 ### pulsar_code_bits_and_pieces
 `bin_to_datinf.py`
@@ -103,7 +103,7 @@ If using pulsarx:
 ### mailcode
 `fft_setup`
 `fft` for the farm itself (it's attached to `resubmit_script.sh` so it tells you when the resubmit script starts/fails/ends. This means when you get the notification that it's completed, `final.sh` could still be in the slurm queue, not having set off the next stages of the pipeline.)
-### chime_psr_survey_pipeline
+### chime_psr_survey_public
 `setup_fft_farm.py` - sets up the META farm to run accelsearch. It writes all the commands to the `table.dat` file, writes the `final.sh` script to run after the farm is comlete, etc, etc. If you want to change anything about how the farm runs (other than time/memory/number of jobs), or fft search commands, this is where to look.
 ### config
 `fft`
@@ -111,7 +111,7 @@ If using pulsarx:
 ## `sifting`
 ### mailcode
 `sifting` 
-### chime_psr_survey_pipeline
+### chime_psr_survey_public
 `sifting_bash_maker.py` - writes the bash script
 `sift_farm.py` - contains the sifting logic about which candidates to fold. Because of bad code structure design it is also where the prepfold/pulsarx folding commands and bash scripts are created.
 ### pulsar_code_bits_and_pieces
@@ -122,7 +122,7 @@ If using pulsarx:
 ## `folding` and `folding_pulsarx`
 ### mailcode
 `fold` 
-### chime_psr_survey_pipeline
+### chime_psr_survey_public
 `sift_farm.py`
 ### config
 `sift_fft:fold_options`
@@ -133,7 +133,7 @@ If using pulsarx:
 Obvously look at the riptide config file too!
 ### mailcode
 `unpack_ffa` 
-### chime_psr_survey_pipeline
+### chime_psr_survey_public
 `ffa_setup.py` - selects which DM trials to search, creates commands to unpack them.
 ### config
 `ffa_setup`
@@ -142,7 +142,7 @@ Obvously look at the riptide config file too!
 Obvously look at the riptide config file too!
 ### mailcode
 `ffa` 
-### chime_psr_survey_pipeline
+### chime_psr_survey_public
 `ffa_setup.py` - selects which DM trials to search, creates commands to unpack them.
 `ffa_bash_maker.py`
 ### config
@@ -151,7 +151,7 @@ Obvously look at the riptide config file too!
 ## `ffa_folding` and `ffa_folding_pulsarx`
 ### mailcode
 `fold` 
-### chime_psr_survey_pipeline
+### chime_psr_survey_public
 `ffa_fold.py`
 And, unsurprisingly, it uses several functions from  `sift_farm.py`
 ### config
@@ -162,7 +162,7 @@ And, unsurprisingly, it uses several functions from  `sift_farm.py`
 ## finish1 
 ### mailcode
 `finish` 
-### chime_psr_survey_pipeline
+### chime_psr_survey_public
 `finish_up.py`
 `sift_farm.py` is what writes the bash script to file, but using code in `finish_bash_maker.py`
 `quickclf.py` - this is what runs the PICS AI ranking (run inside apptainer)
@@ -172,7 +172,7 @@ And, unsurprisingly, it uses several functions from  `sift_farm.py`
 ## finish2
 ### mailcode
 `finish` 
-### chime_psr_survey_pipeline
+### chime_psr_survey_public
 `finish_up_tar_more.py`
 `ffa_fold.py` is what writes the bash script to file, but using code in `finish_bash_maker.py`
 `check_pipeline_times.py`
