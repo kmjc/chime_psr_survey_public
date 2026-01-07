@@ -7,8 +7,6 @@ from matplotlib import pyplot as plt
 from chunk_dedisperse import get_maxDT_DM, get_fs
 import numpy as np
 import sys, os
-
-from fdmt.cpu_fdmt import FDMT
 import math
 
 from presto_without_presto.ddplan_rejig import (
@@ -112,12 +110,14 @@ if __name__ == "__main__":
     parser.add_argument(
         "--min_bins",
         default=24,
+        type=int,
         help="Minimum number of bins in a candidate (sets lowest period for fft search)"
     )
 
     parser.add_argument(
         "--max_period",
         default=15,
+        type=float,
         help="Maximum period (in seconds) for fft search"
     )
 
@@ -155,6 +155,14 @@ if __name__ == "__main__":
         raise AttributeError(f"Configuration file {args.configfn} does not exist")
     with open(args.configfn) as f:
         config = yaml.safe_load(f)
+
+    # this is horrifyingly clunky, but since it's not an env, need to grab fdmt path from config and import it
+    try:
+        sys.path.append(config['fdmt_fir'])
+        from fdmt.cpu_fdmt import FDMT
+    except Exception as e:
+        print("Problem importing FDMT")
+        raise RuntimeError(e)    
 
     # remove some stuff we don't care about
     for ky in ["mjd_index", "minsize"]:
